@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual env
+venv/
+.env
+
+# Mac
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Vector DB
+vector_db/
+chroma_db/
+qdrant_storage/
+
+# Outputs
+outputs/
+logs/
+
+# Secrets
+.env
+
+# Large generated files
+embeddings/
+
+ranked_stocks.csv
+
+.DS_Store
