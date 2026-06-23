@@ -1,8 +1,9 @@
 import pandas as pd
 from scorer import UniverseScorer
 
+
 # Load stock universe
-df = pd.read_csv("AI_Portfolio.csv")
+df = pd.read_csv("data/AI_Portfolio.csv")
 
 # Remove weird spaces from Tickertape exports
 df.columns = (
