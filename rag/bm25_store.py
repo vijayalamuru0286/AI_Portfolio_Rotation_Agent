@@ -44,14 +44,37 @@ class BM25Store:
         self,
         query,
         top_k=5,
+        ticker=None,
+        document_type=None,
     ):
 
         tokens = query.lower().split()
 
+        candidate_indices = []
+
+        for idx, chunk in enumerate(self.chunks):
+
+            if ticker:
+
+                if chunk["ticker"] != ticker:
+                    continue
+
+            if document_type:
+
+                if chunk["document_type"] != document_type:
+                    continue
+
+            candidate_indices.append(idx)
+
         scores = self.bm25.get_scores(tokens)
 
+        filtered_scores = [
+            (idx, scores[idx])
+            for idx in candidate_indices
+        ]
+
         ranked = sorted(
-            enumerate(scores),
+            filtered_scores,
             key=lambda x: x[1],
             reverse=True,
         )
@@ -60,7 +83,7 @@ class BM25Store:
 
         for idx, score in ranked[:top_k]:
 
-            chunk = self.chunks[idx]
+            chunk = self.chunks[idx].copy()
 
             chunk["bm25_score"] = float(score)
 

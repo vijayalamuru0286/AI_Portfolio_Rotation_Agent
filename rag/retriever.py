@@ -65,6 +65,8 @@ class Retriever:
         self,
         query: str,
         top_k: int = 5,
+        ticker: str | None = None,
+        document_type: str | None = None,
     ) -> list[RetrievedChunk]:
         """
         Retrieve top-k chunks for a query.
@@ -101,31 +103,36 @@ class Retriever:
 
         candidate_k = 20
 
-        search_results = self.vector_store.search(
+        vector_results = self.vector_store.search(
             query_vector=query_vector,
             top_k=candidate_k,
+            ticker=ticker,
+            document_type=document_type,
         )
 
         bm25_results = self.bm25.search(
             query=query,
             top_k=candidate_k,
+            ticker=ticker,
+            document_type=document_type,
         )
 
-        search_results = rrf_fusion(
-            search_results,
+        fused_results = rrf_fusion(
+            vector_results,
             bm25_results,
         )
 
-        search_results = self.reranker.rerank(
+        reranked_results = self.reranker.rerank(
             query=query,
-            chunks=search_results,
+            chunks=fused_results,
             top_k=top_k,
         )
         
-
+        search_results = reranked_results
+        
         logger.info(
             "Vector=%d BM25=%d Final=%d",
-            #len(search_results_before_merge),
+            len(vector_results),
             len(bm25_results),
             len(search_results),
         )

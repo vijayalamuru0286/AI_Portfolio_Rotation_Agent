@@ -24,6 +24,10 @@ from qdrant_client.models import Distance, PointStruct, VectorParams
 
 from rag.embedding import EmbeddedChunkRecord
 
+from qdrant_client.models import Filter
+from qdrant_client.models import FieldCondition
+from qdrant_client.models import MatchValue
+
 logger = logging.getLogger(__name__)
 
 PathLike = Union[str, Path]
@@ -212,6 +216,8 @@ class QdrantVectorStore:
         self,
         query_vector: Sequence[float],
         top_k: int = 5,
+        ticker: str | None = None,
+        document_type: str | None = None,
     ) -> list[SearchResult]:
         """
         Retrieve the top-k most similar chunks to a query embedding.
@@ -242,6 +248,38 @@ class QdrantVectorStore:
         vector = self._validate_query_vector(query_vector)
         limit = self._validate_top_k(top_k)
 
+        conditions = []
+
+        if ticker:
+
+            conditions.append(
+                FieldCondition(
+                    key="ticker",
+                    match=MatchValue(
+                        value=ticker
+                    ),
+                )
+            )
+
+        if document_type:
+
+            conditions.append(
+                FieldCondition(
+                    key="document_type",
+                    match=MatchValue(
+                        value=document_type
+                    ),
+                )
+            )
+
+        query_filter = None
+
+        if conditions:
+
+            query_filter = Filter(
+                must=conditions
+            )
+
         logger.info(
             "Searching collection %s (top_k=%d, dim=%d)",
             self.collection_name,
@@ -254,7 +292,8 @@ class QdrantVectorStore:
                 collection_name=self.collection_name,
                 query=vector,
                 limit=limit,
-                 with_payload=True,
+                with_payload=True,
+                query_filter=query_filter,
             )
 
             hits = response.points
@@ -500,4 +539,11 @@ class QdrantVectorStore:
         path.mkdir(parents=True, exist_ok=True)
         return path.resolve()
 
+    def close(self) -> None:
+        """
+        Close the Qdrant client.
+        """
+
+        if hasattr(self, "_client") and self._client is not None:
+            self._client.close()
    

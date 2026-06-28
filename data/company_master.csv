@@ -1,0 +1,20 @@
+ticker,company_name,sector,industry
+ABB,ABB India,Capital Goods,Electrical Equipment
+AXISCADES,AXISCADES Technologies,Defence,Aerospace Engineering
+AZAD,Azad Engineering,Capital Goods,Precision Engineering
+BHARATFORGE,Bharat Forge,Defence,Forgings
+CGPOWER,CG Power,Capital Goods,Electrical Equipment
+CUMMINSIND,Cummins India,Capital Goods,Engines
+DATAPATTERNS,Data Patterns,Defence,Electronics
+GRSE,GRSE,Defence,Shipbuilding
+GVTD,GVTD,Capital Goods,Power Equipment
+HITACHI,Hitachi Energy India,Capital Goods,Electrical Equipment
+INOXINDIA,INOX India,Industrial Manufacturing,Cryogenic Equipment
+MTAR,MTAR Technologies,Defence,Precision Engineering
+NETWEB,Netweb Technologies,IT,Servers
+SANSERAENGG,Sansera Engineering,Auto,Auto Components
+SEDEMAC,Sedemac Mechatronics,Auto,Auto Electronics
+SIEMENS,Siemens India,Capital Goods,Industrial Automation
+SOLARINDUSTRIES,Solar Industries,Defence,Explosives
+TDPOWERSYS,TD Power Systems,Capital Goods,Turbine Generators
+WOCKHARDT,Wockhardt,Pharma,Pharmaceuticals

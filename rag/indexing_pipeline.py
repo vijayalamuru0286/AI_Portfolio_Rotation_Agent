@@ -10,6 +10,11 @@ from rag.vector_store import QdrantVectorStore
 
 from rag.bm25_store import BM25Store
 
+from ingestion.registry import DocumentRegistry
+from ingestion.hash_utils import compute_file_hash
+
+from ingestion.company_master import CompanyMaster
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,6 +48,10 @@ class IndexingPipeline:
             embedding_dimension=
             self.embedding_generator.embedding_dimension
         )
+
+        self.company_master = CompanyMaster()
+
+        self.registry = DocumentRegistry()
 
     def index_docs_folder(
         self,
@@ -103,8 +112,23 @@ class IndexingPipeline:
             "Processing PDF: %s",
             pdf_path.name,
         )
+        
+        file_hash = compute_file_hash(pdf_path)
+
+        if self.registry.exists(file_hash):
+
+            logger.info(
+                "Skipping already indexed file: %s",
+                pdf_path.name,
+            )
+
+            return []
 
         ticker = self._extract_ticker(pdf_path)
+
+        company = self.company_master.get_company(
+            ticker
+        )
 
         document_type = self._extract_document_type(
             pdf_path.name
@@ -117,6 +141,12 @@ class IndexingPipeline:
         for chunk in chunks:
 
             chunk["ticker"] = ticker
+
+            chunk["company_name"] = company["company_name"]
+
+            chunk["sector"] = company["sector"]
+
+            chunk["industry"] = company["industry"]
 
             chunk["document_type"] = document_type
 
@@ -131,6 +161,18 @@ class IndexingPipeline:
         self.vector_store.upsert_documents(
             embedded_chunks
         )
+
+        self.registry.add(
+            file_hash,
+            {
+                "file_name": pdf_path.name,
+                "ticker": ticker,
+                "document_type": document_type,
+                "chunks": len(embedded_chunks),
+            },
+        )
+
+        self.registry.save()
 
         return embedded_chunks
 

@@ -3,6 +3,8 @@ import os
 
 from rag.retriever import RetrievedChunk
 
+from rag.grounding import GroundingValidator
+
 from dotenv import load_dotenv
 import google.generativeai as genai
 
@@ -18,6 +20,9 @@ class AnswerGenerator:
 
         self.model = genai.GenerativeModel(
             "gemini-2.5-flash"
+        )
+        self.grounding_validator = (
+            GroundingValidator()
         )
 
     def generate_answer(
@@ -66,7 +71,15 @@ class AnswerGenerator:
         question: str,
         chunks: List[RetrievedChunk],
     ) -> str:
-
+        
+        if not self.grounding_validator.is_grounded(
+            chunks
+        ):
+            return (
+                "I could not find that information "
+                "in the indexed documents."
+            )
+ 
         context = self._build_context(chunks)
 
         return f"""

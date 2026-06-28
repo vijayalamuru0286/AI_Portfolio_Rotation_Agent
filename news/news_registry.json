@@ -1,0 +1,15 @@
+{
+    "06f901a925ae941ecaffa445fd10721530e8f64b258f5a2a36ef90a32694ae4e": {
+        "ticker": "ABB",
+        "title": "ABB wins order"
+    },
+    "2a4a0e4a6bf47985f149a6959de4611046a21aee9d4928a8855e4725c54c9594": {
+        "ticker": "DATAPATTERNS",
+        "company_name": "Data Patterns",
+        "title": "Data Patterns wins \u20b9500 crore order",
+        "source": "Mock",
+        "url": "https://example.com",
+        "published_at": "2026-06-27T18:20:13.738927",
+        "indexed_at": "2026-06-27T18:20:14.312436"
+    }
+}
